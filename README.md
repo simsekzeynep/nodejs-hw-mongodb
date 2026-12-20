@@ -1,12 +1,12 @@
 # Contacts REST API
 
-A Node.js REST API for retrieving contact records from MongoDB, built as part of the GoIT Node.js course.
+A Node.js REST API for managing contacts in MongoDB, built as part of the GoIT Node.js course.
 
 ## Tech stack
 
 - Node.js and Express
 - MongoDB Atlas and Mongoose
-- CORS and Pino HTTP
+- CORS, Pino HTTP, and http-errors
 - ESLint, Prettier, and Nodemon
 
 ## Getting started
@@ -19,7 +19,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Configure the environment variables in `.env` before starting the application:
+Set the environment variables in `.env` before starting the server:
 
 | Variable              | Description                                     |
 | --------------------- | ----------------------------------------------- |
@@ -30,16 +30,21 @@ Configure the environment variables in `.env` before starting the application:
 | `MONGODB_DB`          | Database name                                   |
 | `MONGODB_DNS_SERVERS` | Optional comma-separated DNS resolver addresses |
 
-Import the provided contact dataset into the `contacts` collection in the configured database. Never commit the `.env` file.
+Use the `contacts` collection in the configured database. Never commit the `.env` file.
 
 ## API endpoints
 
-| Method | Endpoint               | Description              |
-| ------ | ---------------------- | ------------------------ |
-| GET    | `/contacts`            | Retrieve all contacts    |
-| GET    | `/contacts/:contactId` | Retrieve a contact by ID |
+| Method | Endpoint               | Success       |
+| ------ | ---------------------- | ------------- |
+| GET    | `/contacts`            | 200           |
+| GET    | `/contacts/:contactId` | 200           |
+| POST   | `/contacts`            | 201           |
+| PATCH  | `/contacts/:contactId` | 200           |
+| DELETE | `/contacts/:contactId` | 204 (no body) |
 
-Successful requests return HTTP 200 with a JSON response containing `status`, `message`, and `data`. Unknown routes and missing contacts return HTTP 404.
+POST expects a JSON body with `name`, `phoneNumber`, and `contactType` (`work`, `home`, or `personal`). Optional fields include `email` and `isFavourite`. PATCH accepts partial changes to those fields.
+
+Missing contacts and unknown routes return HTTP 404. Unexpected errors are handled centrally.
 
 ## Scripts
 
@@ -51,7 +56,7 @@ Successful requests return HTTP 200 with a JSON response containing `status`, `m
 | `npm run format:check` | Check code formatting        |
 | `npm test`             | Run API and model tests      |
 
-The automated tests exercise the HTTP endpoints with mocked database queries and validate the contact schema.
+The automated tests exercise HTTP endpoints with mocked database operations and validate the contact schema.
 
 ## Project structure
 
@@ -61,7 +66,10 @@ src/
 ├── db/
 │   ├── models/
 │   └── initMongoConnection.js
+├── middlewares/
+├── routers/
 ├── services/
+├── utils/
 ├── index.js
 └── server.js
 test/
