@@ -6,7 +6,7 @@ A Node.js REST API for managing contacts in MongoDB, built as part of the GoIT N
 
 - Node.js and Express
 - MongoDB Atlas and Mongoose
-- CORS, Pino HTTP, and http-errors
+- CORS, Pino HTTP, http-errors, and Joi
 - ESLint, Prettier, and Nodemon
 
 ## Getting started
@@ -44,7 +44,22 @@ Use the `contacts` collection in the configured database. Never commit the `.env
 
 POST expects a JSON body with `name`, `phoneNumber`, and `contactType` (`work`, `home`, or `personal`). Optional fields include `email` and `isFavourite`. PATCH accepts partial changes to those fields.
 
-Missing contacts and unknown routes return HTTP 404. Unexpected errors are handled centrally.
+POST and PATCH validate string lengths (3–20 characters), field types, and allowed contact types. Unknown fields and invalid bodies return HTTP 400. Invalid IDs, missing contacts, and unknown routes return HTTP 404.
+
+### List query parameters
+
+| Parameter     | Description                   | Default |
+| ------------- | ----------------------------- | ------- |
+| `page`        | Positive page number          | 1       |
+| `perPage`     | Positive page size            | 10      |
+| `sortBy`      | Contact field, e.g. `name`    | `_id`   |
+| `sortOrder`   | `asc` or `desc`               | `asc`   |
+| `type`        | `work`, `home`, or `personal` | All     |
+| `isFavourite` | `true` or `false`             | All     |
+
+Example: `GET /contacts?page=2&perPage=4&sortBy=name&sortOrder=asc&type=personal&isFavourite=false`.
+
+The response's `data` object contains the contact array in `data`, plus `page`, `perPage`, `totalItems`, `totalPages`, `hasPreviousPage`, and `hasNextPage`. Counts reflect active filters; an empty result has one page and no previous or next page. Invalid query options fall back to defaults or omit the invalid filter.
 
 ## Scripts
 
@@ -62,6 +77,7 @@ The automated tests exercise HTTP endpoints with mocked database operations and 
 
 ```text
 src/
+├── constants/
 ├── controllers/
 ├── db/
 │   ├── models/
@@ -70,6 +86,7 @@ src/
 ├── routers/
 ├── services/
 ├── utils/
+├── validation/
 ├── index.js
 └── server.js
 test/
