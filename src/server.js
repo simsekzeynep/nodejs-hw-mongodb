@@ -12,7 +12,16 @@ export const setupServer = () => {
 
   app.use(
     pinoHttp({
+      serializers: {
+        req(request) {
+          // Query strings can contain reset links. Log only the path.
+          return { ...request, url: request.url?.split('?')[0] };
+        },
+      },
       redact: [
+        'req.query.token',
+        'req.headers.referer',
+        'req.headers.referrer',
         'req.headers.authorization',
         'req.headers.cookie',
         'res.headers["set-cookie"]',

@@ -11,6 +11,11 @@ import { ctrlWrapper } from '../utils/ctrlWrapper.js';
 import { validateBody } from '../middlewares/validateBody.js';
 import { isValidId } from '../middlewares/isValidId.js';
 import {
+  upload,
+  validateUploadedPhoto,
+  normalizeMultipartBody,
+} from '../middlewares/multer.js';
+import {
   createContactSchema,
   updateContactSchema,
 } from '../validation/contacts.js';
@@ -23,13 +28,19 @@ router.get('/', ctrlWrapper(getContactsController));
 router.get('/:contactId', isValidId, ctrlWrapper(getContactByIdController));
 router.post(
   '/',
+  upload.single('photo'),
+  normalizeMultipartBody,
   validateBody(createContactSchema),
+  ctrlWrapper(validateUploadedPhoto),
   ctrlWrapper(createContactController),
 );
 router.patch(
   '/:contactId',
   isValidId,
+  upload.single('photo'),
+  normalizeMultipartBody,
   validateBody(updateContactSchema),
+  ctrlWrapper(validateUploadedPhoto),
   ctrlWrapper(patchContactController),
 );
 router.delete('/:contactId', isValidId, ctrlWrapper(deleteContactController));

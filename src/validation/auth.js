@@ -18,3 +18,10 @@ export const registerUserSchema = Joi.object({
 }).required();
 
 export const loginUserSchema = Joi.object({ email, password }).required();
+
+export const requestResetEmailSchema = Joi.object({ email }).required();
+
+export const resetPasswordSchema = Joi.object({
+  token: Joi.string().required(),
+  password,
+}).required();

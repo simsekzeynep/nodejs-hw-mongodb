@@ -1,4 +1,9 @@
 import createHttpError from 'http-errors';
+import {
+  saveFileToCloudinary,
+  discardCloudinaryUpload,
+} from '../utils/saveFileToCloudinary.js';
+import { cleanupUpload } from '../utils/uploadFiles.js';
 import { parsePaginationParams } from '../utils/parsePaginationParams.js';
 import { parseSortParams } from '../utils/parseSortParams.js';
 import { parseFilterParams } from '../utils/parseFilterParams.js';
@@ -66,9 +71,31 @@ export const getContactByIdController = async (req, res) => {
   });
 };
 
-export const createContactController = async (req, res) => {
+// The photo URL is added by the server, never accepted from req.body.
+const saveWithPhoto = async (req, save) => {
   const payload = getContactPayload(req.body);
-  const contact = await createContact({ ...payload, userId: req.user._id });
+  let asset;
+  try {
+    if (req.file) {
+      asset = await saveFileToCloudinary(req.file);
+      payload.photo = asset.url;
+    }
+    const contact = await save(payload);
+    if (!contact) throw createHttpError(404, 'Contact not found');
+    return contact;
+  } catch (error) {
+    await discardCloudinaryUpload(asset, req.log);
+    throw error;
+  } finally {
+    await cleanupUpload(req.file, req.log);
+    req.file = undefined;
+  }
+};
+
+export const createContactController = async (req, res) => {
+  const contact = await saveWithPhoto(req, (payload) =>
+    createContact({ ...payload, userId: req.user._id }),
+  );
 
   res.status(201).json({
     status: 201,
@@ -79,12 +106,16 @@ export const createContactController = async (req, res) => {
 
 export const patchContactController = async (req, res) => {
   const { contactId } = req.params;
-  const payload = getContactPayload(req.body);
-  const contact = await updateContact(contactId, payload, req.user._id);
 
-  if (!contact) {
+  // Do not upload to Cloudinary for a record the caller does not own.
+  // The actual update still carries the same owner filter.
+  if (req.file && !(await getContactById(contactId, req.user._id))) {
     throw createHttpError(404, 'Contact not found');
   }
+
+  const contact = await saveWithPhoto(req, (payload) =>
+    updateContact(contactId, payload, req.user._id),
+  );
 
   res.status(200).json({
     status: 200,
