@@ -36,6 +36,7 @@ export const getContactsController = async (req, res) => {
   const filter = parseFilterParams(req.query);
 
   const contacts = await getAllContacts({
+    userId: req.user._id,
     page,
     perPage,
     sortBy,
@@ -52,7 +53,7 @@ export const getContactsController = async (req, res) => {
 
 export const getContactByIdController = async (req, res) => {
   const { contactId } = req.params;
-  const contact = await getContactById(contactId);
+  const contact = await getContactById(contactId, req.user._id);
 
   if (!contact) {
     throw createHttpError(404, 'Contact not found');
@@ -67,7 +68,7 @@ export const getContactByIdController = async (req, res) => {
 
 export const createContactController = async (req, res) => {
   const payload = getContactPayload(req.body);
-  const contact = await createContact(payload);
+  const contact = await createContact({ ...payload, userId: req.user._id });
 
   res.status(201).json({
     status: 201,
@@ -79,7 +80,7 @@ export const createContactController = async (req, res) => {
 export const patchContactController = async (req, res) => {
   const { contactId } = req.params;
   const payload = getContactPayload(req.body);
-  const contact = await updateContact(contactId, payload);
+  const contact = await updateContact(contactId, payload, req.user._id);
 
   if (!contact) {
     throw createHttpError(404, 'Contact not found');
@@ -94,7 +95,7 @@ export const patchContactController = async (req, res) => {
 
 export const deleteContactController = async (req, res) => {
   const { contactId } = req.params;
-  const contact = await deleteContact(contactId);
+  const contact = await deleteContact(contactId, req.user._id);
 
   if (!contact) {
     throw createHttpError(404, 'Contact not found');

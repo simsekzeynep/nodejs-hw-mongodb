@@ -6,17 +6,26 @@ export const errorHandler = (err, req, res, next) => {
       status: err.status,
       message: err.name,
       data: {
-        message: err.message,
+        message:
+          err.type === 'entity.parse.failed'
+            ? 'Invalid JSON body'
+            : err.message,
         ...(Array.isArray(err.errors) && { errors: err.errors }),
       },
     });
   }
 
-  req.log?.error({ err }, 'Request failed');
+  req.log?.error(
+    { errorName: err.name, errorCode: err.code },
+    'Request failed',
+  );
 
   res.status(500).json({
     status: 500,
     message: 'Something went wrong',
-    data: err.message,
+    data:
+      process.env.NODE_ENV === 'production'
+        ? 'Internal server error'
+        : err.message,
   });
 };

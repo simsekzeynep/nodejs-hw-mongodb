@@ -1,11 +1,17 @@
-import { after, before, test } from 'node:test';
+import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { setupServer } from '../src/server.js';
 import { ContactsCollection } from '../src/db/models/contact.js';
+import { UsersCollection } from '../src/db/models/user.js';
+import { SessionsCollection } from '../src/db/models/session.js';
+
+const userId = '676000000000000000000010';
+const token = 'test-access-token';
 
 const contact = {
   _id: '676000000000000000000001',
+  userId,
   name: 'Test Contact',
   phoneNumber: '+90 555 000 00 00',
   email: 'test@example.com',
@@ -28,6 +34,23 @@ after(async () => {
   else process.env.PORT = previousPort;
   if (server) await new Promise((resolve) => server.close(resolve));
 });
+
+beforeEach((t) => {
+  t.mock.method(SessionsCollection, 'findOne', async ({ accessToken }) =>
+    accessToken === token
+      ? { userId, accessTokenValidUntil: new Date(Date.now() + 60000) }
+      : null,
+  );
+  t.mock.method(UsersCollection, 'findById', async (id) =>
+    id === userId ? { _id: userId } : null,
+  );
+});
+
+const authFetch = (url, options = {}) =>
+  fetch(url, {
+    ...options,
+    headers: { ...options.headers, Authorization: 'Bearer ' + token },
+  });
 
 const mockList = (t, records = [contact]) => {
   const matches = (conditions) =>
@@ -77,7 +100,7 @@ const mockList = (t, records = [contact]) => {
 
 test('GET /contacts returns contacts and default pagination', async (t) => {
   const { observed, count, find } = mockList(t);
-  const response = await fetch(`${baseUrl}/contacts`);
+  const response = await authFetch(`${baseUrl}/contacts`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     status: 200,
@@ -93,7 +116,7 @@ test('GET /contacts returns contacts and default pagination', async (t) => {
     },
   });
   assert.deepEqual(observed, {
-    conditions: {},
+    conditions: { userId },
     sort: { _id: 'asc' },
     skip: 0,
     limit: 10,
@@ -103,7 +126,7 @@ test('GET /contacts returns contacts and default pagination', async (t) => {
 
 test('GET /contacts returns an empty page with totalPages 1', async (t) => {
   mockList(t, []);
-  const response = await fetch(`${baseUrl}/contacts?page=2`);
+  const response = await authFetch(`${baseUrl}/contacts?page=2`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     status: 200,
@@ -160,7 +183,7 @@ const records = [
 
 test('GET /contacts page, perPage and metadata match the selected page', async (t) => {
   const { observed } = mockList(t, records);
-  const response = await fetch(`${baseUrl}/contacts?page=2&perPage=2`);
+  const response = await authFetch(`${baseUrl}/contacts?page=2&perPage=2`);
   assert.equal(response.status, 200);
   const { data } = await response.json();
   assert.deepEqual(
@@ -189,7 +212,9 @@ test('GET /contacts last and out-of-range pages have no next page', async (t) =>
     [3, ['Ece']],
     [4, []],
   ]) {
-    const response = await fetch(`${baseUrl}/contacts?page=${page}&perPage=2`);
+    const response = await authFetch(
+      `${baseUrl}/contacts?page=${page}&perPage=2`,
+    );
     const { data } = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.page, page);
@@ -208,7 +233,7 @@ test('GET /contacts sorts by name ascending and descending', async (t) => {
     ['asc', ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece']],
     ['desc', ['Ece', 'Deniz', 'Cem', 'Bora', 'Ada']],
   ]) {
-    const response = await fetch(
+    const response = await authFetch(
       `${baseUrl}/contacts?sortBy=name&sortOrder=${order}`,
     );
     const { data } = await response.json();
@@ -223,7 +248,7 @@ test('GET /contacts sorts by name ascending and descending', async (t) => {
 
 test('GET /contacts combines type, false favourite filter, sort and pagination', async (t) => {
   const { observed, count, find } = mockList(t, records);
-  const response = await fetch(
+  const response = await authFetch(
     `${baseUrl}/contacts?type=work&isFavourite=false&sortBy=name&sortOrder=desc&page=2&perPage=1`,
   );
   assert.equal(response.status, 200);
@@ -233,6 +258,7 @@ test('GET /contacts combines type, false favourite filter, sort and pagination',
     ['Ada'],
   );
   assert.deepEqual(observed.conditions, {
+    userId,
     contactType: 'work',
     isFavourite: false,
   });
@@ -245,7 +271,7 @@ test('GET /contacts combines type, false favourite filter, sort and pagination',
 
 test('GET /contacts filters true favourites and no-match combinations', async (t) => {
   mockList(t, records);
-  let response = await fetch(`${baseUrl}/contacts?isFavourite=true`);
+  let response = await authFetch(`${baseUrl}/contacts?isFavourite=true`);
   let { data } = await response.json();
   assert.equal(response.status, 200);
   assert.deepEqual(
@@ -253,7 +279,7 @@ test('GET /contacts filters true favourites and no-match combinations', async (t
     ['Cem', 'Ece'],
   );
   assert.equal(data.totalItems, 2);
-  response = await fetch(`${baseUrl}/contacts?isFavourite=true&type=home`);
+  response = await authFetch(`${baseUrl}/contacts?isFavourite=true&type=home`);
   ({ data } = await response.json());
   assert.equal(response.status, 200);
   assert.deepEqual(data.data, []);
@@ -265,23 +291,23 @@ test('GET /contacts filters true favourites and no-match combinations', async (t
 
 test('GET /contacts ignores invalid query options and duplicate values', async (t) => {
   const { observed } = mockList(t, records);
-  const response = await fetch(
+  const response = await authFetch(
     `${baseUrl}/contacts?page=0&perPage=2abc&sortBy=unknown&sortOrder=sideways&type=invalid&isFavourite=true&isFavourite=false`,
   );
   assert.equal(response.status, 200);
   const { data } = await response.json();
   assert.equal(data.page, 1);
   assert.equal(data.perPage, 10);
-  assert.deepEqual(observed.conditions, {});
+  assert.deepEqual(observed.conditions, { userId });
   assert.deepEqual(observed.sort, { _id: 'asc' });
 });
 
 test('GET /contacts/:contactId returns the requested contact', async (t) => {
-  t.mock.method(ContactsCollection, 'findById', async (id) => {
-    assert.equal(id, contact._id);
+  t.mock.method(ContactsCollection, 'findOne', async (filter) => {
+    assert.deepEqual(filter, { _id: contact._id, userId });
     return contact;
   });
-  const response = await fetch(`${baseUrl}/contacts/${contact._id}`);
+  const response = await authFetch(`${baseUrl}/contacts/${contact._id}`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     status: 200,
@@ -291,8 +317,10 @@ test('GET /contacts/:contactId returns the requested contact', async (t) => {
 });
 
 test('GET /contacts/:contactId returns 404 for a missing contact', async (t) => {
-  t.mock.method(ContactsCollection, 'findById', async () => null);
-  const response = await fetch(`${baseUrl}/contacts/676000000000000000000099`);
+  t.mock.method(ContactsCollection, 'findOne', async () => null);
+  const response = await authFetch(
+    `${baseUrl}/contacts/676000000000000000000099`,
+  );
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), {
     status: 404,
@@ -302,7 +330,7 @@ test('GET /contacts/:contactId returns 404 for a missing contact', async (t) => 
 });
 
 test('Unknown route returns 404', async () => {
-  const response = await fetch(`${baseUrl}/unknown`);
+  const response = await authFetch(`${baseUrl}/unknown`);
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), {
     status: 404,
@@ -326,7 +354,7 @@ test('Database error returns the homework 500 response', async (t) => {
     };
     return q;
   });
-  const response = await fetch(`${baseUrl}/contacts`);
+  const response = await authFetch(`${baseUrl}/contacts`);
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), {
     status: 500,
@@ -336,7 +364,11 @@ test('Database error returns the homework 500 response', async (t) => {
 });
 
 test('Contact model enforces required fields, defaults and enum', async () => {
-  const valid = new ContactsCollection({ name: 'Example', phoneNumber: '123' });
+  const valid = new ContactsCollection({
+    name: 'Example',
+    phoneNumber: '123',
+    userId,
+  });
   await valid.validate();
   assert.equal(valid.isFavourite, false);
   assert.equal(valid.contactType, 'personal');
@@ -346,6 +378,7 @@ test('Contact model enforces required fields, defaults and enum', async () => {
 
   const invalid = new ContactsCollection({ contactType: 'other' });
   await assert.rejects(invalid.validate(), (error) => {
+    assert.ok(error.errors.userId);
     assert.ok(error.errors.name);
     assert.ok(error.errors.phoneNumber);
     assert.ok(error.errors.contactType);
@@ -354,7 +387,7 @@ test('Contact model enforces required fields, defaults and enum', async () => {
 });
 
 const requestJson = (method, path, body) =>
-  fetch(`${baseUrl}${path}`, {
+  authFetch(`${baseUrl}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -366,10 +399,10 @@ test('POST /contacts creates a contact and returns 201', async (t) => {
     phoneNumber: '123456789',
     contactType: 'work',
   };
-  const created = { ...payload, _id: contact._id, isFavourite: false };
+  const created = { ...payload, userId, _id: contact._id, isFavourite: false };
 
   t.mock.method(ContactsCollection, 'create', async (data) => {
-    assert.deepEqual(data, payload);
+    assert.deepEqual(data, { ...payload, userId });
     return created;
   });
 
@@ -410,7 +443,7 @@ test('PATCH updates specified fields only and returns the updated document', asy
     ContactsCollection,
     'findOneAndUpdate',
     async (filter, update, options) => {
-      assert.deepEqual(filter, { _id: contact._id });
+      assert.deepEqual(filter, { _id: contact._id, userId });
       assert.deepEqual(update, { $set: { isFavourite: true } });
       assert.deepEqual(options, { new: true, runValidators: true });
       return updated;
@@ -434,7 +467,7 @@ test('PATCH returns 404 for a missing contact and does not upsert', async (t) =>
     ContactsCollection,
     'findOneAndUpdate',
     async (filter, update, options) => {
-      assert.deepEqual(filter, { _id: missingId });
+      assert.deepEqual(filter, { _id: missingId, userId });
       assert.notEqual(options.upsert, true);
       return null;
     },
@@ -452,10 +485,10 @@ test('PATCH returns 404 for a missing contact and does not upsert', async (t) =>
 
 test('DELETE removes a contact and sends an empty 204 response', async (t) => {
   t.mock.method(ContactsCollection, 'findOneAndDelete', async (filter) => {
-    assert.deepEqual(filter, { _id: contact._id });
+    assert.deepEqual(filter, { _id: contact._id, userId });
     return contact;
   });
-  const response = await fetch(`${baseUrl}/contacts/${contact._id}`, {
+  const response = await authFetch(`${baseUrl}/contacts/${contact._id}`, {
     method: 'DELETE',
   });
   assert.equal(response.status, 204);
@@ -464,9 +497,12 @@ test('DELETE removes a contact and sends an empty 204 response', async (t) => {
 
 test('DELETE returns 404 for a missing contact', async (t) => {
   t.mock.method(ContactsCollection, 'findOneAndDelete', async () => null);
-  const response = await fetch(`${baseUrl}/contacts/676000000000000000000099`, {
-    method: 'DELETE',
-  });
+  const response = await authFetch(
+    `${baseUrl}/contacts/676000000000000000000099`,
+    {
+      method: 'DELETE',
+    },
+  );
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), {
     status: 404,
@@ -479,7 +515,7 @@ test('Malformed JSON produces a client error without calling the database', asyn
   const create = t.mock.method(ContactsCollection, 'create', async () => {
     throw new Error('Should not be called');
   });
-  const response = await fetch(`${baseUrl}/contacts`, {
+  const response = await authFetch(`${baseUrl}/contacts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{"name":',
@@ -524,6 +560,7 @@ test('POST rejects invalid field types, lengths, enum and unknown keys before da
     ['isFavourite', 'false'],
     ['isFavourite', 0],
     ['_id', 'ignored'],
+    ['userId', '676000000000000000000011'],
   ]) {
     const response = await requestJson('POST', '/contacts', {
       ...valid,
@@ -567,7 +604,7 @@ test('POST accepts boundary lengths, false boolean, and normalized strings', asy
     contactType: 'home',
   };
   t.mock.method(ContactsCollection, 'create', async (data) => {
-    assert.deepEqual(data, payload);
+    assert.deepEqual(data, { ...payload, userId });
     return { ...data, _id: contact._id };
   });
   const response = await requestJson('POST', '/contacts', {
@@ -592,6 +629,7 @@ test('PATCH rejects invalid body values and unknown keys before database access'
     { contactType: 'invalid' },
     { isFavourite: 'true' },
     { _id: 'ignored' },
+    { userId: '676000000000000000000011' },
   ]) {
     const response = await requestJson(
       'PATCH',
@@ -609,7 +647,7 @@ test('PATCH accepts false and does not require other fields', async (t) => {
     ContactsCollection,
     'findOneAndUpdate',
     async (filter, update) => {
-      assert.deepEqual(filter, { _id: contact._id });
+      assert.deepEqual(filter, { _id: contact._id, userId });
       assert.deepEqual(update, { $set: { isFavourite: false } });
       return contact;
     },
@@ -631,8 +669,8 @@ test('POST and PATCH reject missing JSON body', async (t) => {
       throw new Error('Unexpected update');
     },
   );
-  const post = await fetch(`${baseUrl}/contacts`, { method: 'POST' });
-  const patch = await fetch(`${baseUrl}/contacts/${contact._id}`, {
+  const post = await authFetch(`${baseUrl}/contacts`, { method: 'POST' });
+  const patch = await authFetch(`${baseUrl}/contacts/${contact._id}`, {
     method: 'PATCH',
   });
   assert.equal(post.status, 400);
@@ -642,7 +680,7 @@ test('POST and PATCH reject missing JSON body', async (t) => {
 });
 
 test('GET, PATCH and DELETE reject malformed IDs before database access', async (t) => {
-  const mocks = ['findById', 'findOneAndUpdate', 'findOneAndDelete'].map(
+  const mocks = ['findOne', 'findOneAndUpdate', 'findOneAndDelete'].map(
     (method) =>
       t.mock.method(ContactsCollection, method, async () => {
         throw new Error('Should not be called');
@@ -653,7 +691,7 @@ test('GET, PATCH and DELETE reject malformed IDs before database access', async 
     const response =
       method === 'PATCH'
         ? await requestJson(method, path, { name: 'Valid name' })
-        : await fetch(`${baseUrl}${path}`, { method });
+        : await authFetch(`${baseUrl}${path}`, { method });
     assert.equal(response.status, 404);
     assert.deepEqual(await response.json(), {
       status: 404,
