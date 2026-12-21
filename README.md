@@ -168,9 +168,9 @@ For Redoc's separate preview, run `npm run preview-docs`. The course uses
 the Redocly CLI 1.x `preview-docs` command; this version is pinned and the
 API alias is passed explicitly so that the command works with our config.
 The CLI is a development dependency, while swagger-ui-express is a runtime
-dependency. The local development server and current deployment are listed
-as OpenAPI servers; the exact deployed HW7 URL will be added after Render
-assigns the URL.
+dependency. The local development server, current origin, and deployed HW7 URL are listed
+as OpenAPI servers. The deployed Swagger UI is available at
+[Render /api-docs](https://nodejs-hw7-swagger-h6ik.onrender.com/api-docs/).
 
 Render Build Command: `npm ci --include=dev && npm run build`. The build
 must install the dev-only CLI even when NODE_ENV=production.

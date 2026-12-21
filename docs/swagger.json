@@ -17,6 +17,10 @@
     {
       "url": "http://localhost:3000",
       "description": "Local development"
+    },
+    {
+      "url": "https://nodejs-hw7-swagger-h6ik.onrender.com",
+      "description": "Render deployment (HW7)"
     }
   ],
   "tags": [
