@@ -1,0 +1,42 @@
+tags:
+  - Auth
+summary: Refresh a session
+operationId: refreshSession
+description:
+  Rotate the session using refreshToken and sessionId cookies. Both cookies must be supplied.
+  In Swagger UI on the same origin the browser stores and sends HttpOnly cookies automatically; do not
+  paste their values into the UI.
+security:
+  - refreshTokenCookie: []
+    sessionIdCookie: []
+responses:
+  '200':
+    description: Successfully refreshed a session!
+    headers:
+      Set-Cookie:
+        description: Refresh token and sessionId are set as separate HttpOnly cookies (Secure in production).
+        schema:
+          type: string
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Successfully refreshed a session!
+            data:
+              $ref: ../../../components/schemas/access-token.yaml
+  '401':
+    $ref: ../../../components/responses/401.yaml
+  '409':
+    $ref: ../../../components/responses/409.yaml
+  '500':
+    $ref: ../../../components/responses/500.yaml

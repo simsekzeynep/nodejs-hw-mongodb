@@ -1,0 +1,59 @@
+type: object
+required:
+  - _id
+  - userId
+  - name
+  - phoneNumber
+  - contactType
+  - isFavourite
+  - photo
+  - createdAt
+  - updatedAt
+properties:
+  _id:
+    type: string
+    pattern: ^[a-fA-F0-9]{24}$
+    example: '676000000000000000000001'
+  userId:
+    type: string
+    pattern: ^[a-fA-F0-9]{24}$
+    example: '676000000000000000000001'
+    description: Owner ID assigned by the server.
+  name:
+    type: string
+    example: Test Contact
+  phoneNumber:
+    type: string
+    example: '5550000000'
+    description: Phone number as text, not as a numeric value.
+  email:
+    type:
+      - string
+      - 'null'
+    example: test@example.com
+    description: Optional contact email text.
+  isFavourite:
+    type: boolean
+    example: false
+  contactType:
+    type: string
+    enum:
+      - work
+      - home
+      - personal
+    example: personal
+  photo:
+    type:
+      - string
+      - 'null'
+    format: uri
+    description: Cloudinary HTTPS URL or null when no photo is set.
+    example: https://res.cloudinary.com/demo/image/upload/sample.jpg
+  createdAt:
+    type: string
+    format: date-time
+    example: '2026-01-01T12:00:00.000Z'
+  updatedAt:
+    type: string
+    format: date-time
+    example: '2026-01-01T12:00:00.000Z'

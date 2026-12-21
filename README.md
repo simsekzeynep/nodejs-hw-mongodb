@@ -141,3 +141,44 @@ src/
 └── server.js
 test/
 ```
+
+## OpenAPI documentation (HW7)
+
+The documentation describes the existing Contacts and Auth HTTP endpoints
+without changing their business logic. Source files are split into
+`docs/openapi.yaml` and `swagger/components` / `swagger/paths`;
+`docs/swagger.json` is the generated bundle served by Swagger UI.
+
+```bash
+npm ci
+npm run lint-docs
+npm run build-docs
+npm run dev
+```
+
+Open [Swagger UI](http://localhost:3000/api-docs/). The documentation is public;
+the contact endpoints are still protected. Expand `POST /auth/login` and
+use your own test user credentials. Copy the returned accessToken into
+**Authorize** (bearerAuth), then test the contacts endpoints. Select
+`multipart/form-data` for photo uploads or `application/json` for requests
+without files. Same-origin browser requests send the HTTP-only session cookies
+for refresh/logout; they cannot be set manually by JavaScript.
+
+For Redoc's separate preview, run `npm run preview-docs`. The course uses
+the Redocly CLI 1.x `preview-docs` command; this version is pinned and the
+API alias is passed explicitly so that the command works with our config.
+The CLI is a development dependency, while swagger-ui-express is a runtime
+dependency. The local development server and current deployment are listed
+as OpenAPI servers; the exact deployed HW7 URL will be added after Render
+assigns the URL.
+
+Render Build Command: `npm ci --include=dev && npm run build`. The build
+must install the dev-only CLI even when NODE_ENV=production.
+Start Command: `npm run start`. The app remains JavaScript and does not need
+TypeScript compilation. Use the same provider environment variable names
+as HW6; create the HW7 deployment separately to preserve earlier homework
+URLs. Use a separate contacts_hw7 database and test user so that previous
+homework data and sessions are unaffected.
+
+The API retains the HW6 session and password-reset implementation. HW7 does
+not add Google OAuth, which is course material but not a homework requirement.

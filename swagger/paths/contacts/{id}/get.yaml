@@ -1,0 +1,44 @@
+tags:
+  - Contacts
+summary: Get a contact by ID
+operationId: getContactById
+description:
+  Return a contact belonging to the authenticated user. A missing or another user's contact
+  returns 404.
+security:
+  - bearerAuth: []
+parameters:
+  - in: path
+    name: contactId
+    required: true
+    description: ID of a contact owned by the authenticated user. Invalid or unknown IDs return 404.
+    schema:
+      type: string
+      pattern: ^[a-fA-F0-9]{24}$
+      example: '676000000000000000000001'
+responses:
+  '200':
+    description: Successfully found contact with id 676000000000000000000001!
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Successfully found contact with id 676000000000000000000001!
+            data:
+              $ref: ../../../components/schemas/contact.yaml
+  '401':
+    $ref: ../../../components/responses/401.yaml
+  '404':
+    $ref: ../../../components/responses/404.yaml
+  '500':
+    $ref: ../../../components/responses/500.yaml

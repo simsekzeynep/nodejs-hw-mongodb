@@ -1,0 +1,25 @@
+type: object
+required:
+  - _id
+  - name
+  - email
+  - createdAt
+  - updatedAt
+properties:
+  _id:
+    type: string
+    pattern: ^[a-fA-F0-9]{24}$
+    example: '676000000000000000000001'
+  name:
+    type: string
+    example: Test User
+  email:
+    type: string
+    format: email
+    example: test@example.com
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time

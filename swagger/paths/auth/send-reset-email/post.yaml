@@ -1,0 +1,75 @@
+tags:
+  - Auth
+summary: Send password reset email
+operationId: sendResetEmail
+description:
+  Send a reset link containing a signed JWT valid for 5 minutes to an existing user. For testing
+  use an email you control.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - email
+        properties:
+          email:
+            type: string
+            format: email
+            example: test@example.com
+        additionalProperties: false
+responses:
+  '200':
+    description: Reset password email has been successfully sent.
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Reset password email has been successfully sent.
+            data:
+              $ref: ../../../components/schemas/empty-data.yaml
+  '400':
+    $ref: ../../../components/responses/400.yaml
+  '404':
+    description: User not found
+    content:
+      application/json:
+        schema:
+          $ref: ../../../components/schemas/client-error.yaml
+        example:
+          status: 404
+          message: NotFoundError
+          data:
+            message: User not found!
+  '500':
+    description: Email delivery failed or server error
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 500
+            message:
+              type: string
+              example: Something went wrong
+            data:
+              type: string
+              example: Failed to send the email, please try again later.

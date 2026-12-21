@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 export const SORT_ORDER = {
   ASC: 'asc',
   DESC: 'desc',
@@ -23,3 +25,7 @@ export const CLOUDINARY = {
 };
 
 export const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+
+export const SWAGGER_PATH = fileURLToPath(
+  new URL('../../docs/swagger.json', import.meta.url),
+);

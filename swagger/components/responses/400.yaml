@@ -1,0 +1,10 @@
+description: Invalid request body or multipart upload
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/client-error.yaml
+    example:
+      status: 400
+      message: BadRequestError
+      data:
+        message: Bad Request

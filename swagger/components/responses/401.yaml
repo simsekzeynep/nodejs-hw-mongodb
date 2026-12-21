@@ -1,0 +1,10 @@
+description: Missing, expired or invalid credentials
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/client-error.yaml
+    example:
+      status: 401
+      message: UnauthorizedError
+      data:
+        message: Session not found

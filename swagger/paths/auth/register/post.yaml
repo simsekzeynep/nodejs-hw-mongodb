@@ -1,0 +1,56 @@
+tags:
+  - Auth
+summary: Register a user
+operationId: registerUser
+description: Register an account. Duplicate email returns 409; the password is hashed and never returned.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - email
+          - password
+        properties:
+          name:
+            type: string
+            example: Test User
+          email:
+            type: string
+            format: email
+            example: test@example.com
+          password:
+            type: string
+            format: password
+            writeOnly: true
+            description: Required password; maximum 72 UTF-8 bytes.
+        additionalProperties: false
+responses:
+  '201':
+    description: Successfully registered a user!
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 201
+            message:
+              type: string
+              example: Successfully registered a user!
+            data:
+              $ref: ../../../components/schemas/user.yaml
+  '400':
+    $ref: ../../../components/responses/400.yaml
+  '409':
+    $ref: ../../../components/responses/409.yaml
+  '500':
+    $ref: ../../../components/responses/500.yaml

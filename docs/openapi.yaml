@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  version: 1.0.0
+  title: Contacts API
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  description:
+    REST API for user-owned contacts with authentication, filtering, pagination, password reset,
+    and image uploads.
+tags:
+  - name: Contacts
+    description: Authenticated contact operations
+  - name: Auth
+    description: Registration, login, sessions, and password reset
+servers:
+  - url: /
+    description: Current deployment (same origin)
+  - url: http://localhost:3000
+    description: Local development
+paths:
+  /contacts:
+    get:
+      $ref: ../swagger/paths/contacts/get.yaml
+    post:
+      $ref: ../swagger/paths/contacts/post.yaml
+  /contacts/{contactId}:
+    get:
+      $ref: ../swagger/paths/contacts/{id}/get.yaml
+    patch:
+      $ref: ../swagger/paths/contacts/{id}/patch.yaml
+    delete:
+      $ref: ../swagger/paths/contacts/{id}/delete.yaml
+  /auth/register:
+    post:
+      $ref: ../swagger/paths/auth/register/post.yaml
+  /auth/login:
+    post:
+      $ref: ../swagger/paths/auth/login/post.yaml
+  /auth/refresh:
+    post:
+      $ref: ../swagger/paths/auth/refresh/post.yaml
+  /auth/logout:
+    post:
+      $ref: ../swagger/paths/auth/logout/post.yaml
+  /auth/send-reset-email:
+    post:
+      $ref: ../swagger/paths/auth/send-reset-email/post.yaml
+  /auth/reset-pwd:
+    post:
+      $ref: ../swagger/paths/auth/reset-pwd/post.yaml
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Use the unexpired accessToken from POST /auth/login or /auth/refresh.
+    refreshTokenCookie:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+    sessionIdCookie:
+      type: apiKey
+      in: cookie
+      name: sessionId

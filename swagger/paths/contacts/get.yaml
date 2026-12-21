@@ -1,0 +1,91 @@
+tags:
+  - Contacts
+summary: Get contacts
+operationId: getContacts
+description: List only contacts owned by the current user, with pagination, sorting and optional filters.
+security:
+  - bearerAuth: []
+parameters:
+  - in: query
+    name: page
+    required: false
+    description: Page number. Invalid values fall back to 1.
+    schema:
+      type: integer
+      minimum: 1
+      default: 1
+  - in: query
+    name: perPage
+    required: false
+    description: Number of contacts per page. Invalid values fall back to 10.
+    schema:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+      default: 10
+  - in: query
+    name: sortBy
+    required: false
+    description: Field to sort on. Unknown values fall back to _id.
+    schema:
+      type: string
+      enum:
+        - _id
+        - name
+        - phoneNumber
+        - email
+        - isFavourite
+        - contactType
+        - createdAt
+        - updatedAt
+      default: _id
+  - in: query
+    name: sortOrder
+    required: false
+    description: Sort direction. Invalid values fall back to asc.
+    schema:
+      type: string
+      enum:
+        - asc
+        - desc
+      default: asc
+  - in: query
+    name: type
+    required: false
+    description: Filter by contactType. Omit to include all types. Unknown values are ignored.
+    schema:
+      type: string
+      enum:
+        - work
+        - home
+        - personal
+  - in: query
+    name: isFavourite
+    required: false
+    description: Filter by favourite status. Omit for all; invalid values are ignored.
+    schema:
+      type: boolean
+responses:
+  '200':
+    description: Successfully found contacts!
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Successfully found contacts!
+            data:
+              $ref: ../../components/schemas/pagination.yaml
+  '401':
+    $ref: ../../components/responses/401.yaml
+  '500':
+    $ref: ../../components/responses/500.yaml

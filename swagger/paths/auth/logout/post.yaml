@@ -1,0 +1,21 @@
+tags:
+  - Auth
+summary: Log out
+operationId: logoutUser
+description:
+  Delete the session when the refreshToken and sessionId cookies identify it, then clear both
+  cookies. Missing or invalid cookies do not prevent a 204 response.
+security:
+  - {}
+  - refreshTokenCookie: []
+    sessionIdCookie: []
+responses:
+  '204':
+    description: Session removed if present; no response body.
+    headers:
+      Set-Cookie:
+        description: The refreshToken and sessionId cookies are cleared.
+        schema:
+          type: string
+  '500':
+    $ref: ../../../components/responses/500.yaml

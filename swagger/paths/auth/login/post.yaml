@@ -1,0 +1,61 @@
+tags:
+  - Auth
+summary: Log in
+operationId: loginUser
+description:
+  Authenticate an account, replace any previous session, and return an opaque access token.
+  The browser receives session cookies.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - email
+          - password
+        properties:
+          email:
+            type: string
+            format: email
+            example: test@example.com
+          password:
+            type: string
+            format: password
+            writeOnly: true
+            description: Required password; maximum 72 UTF-8 bytes.
+        additionalProperties: false
+responses:
+  '200':
+    description: Successfully logged in an user!
+    headers:
+      Set-Cookie:
+        description: Refresh token and sessionId are set as separate HttpOnly cookies (Secure in production).
+        schema:
+          type: string
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Successfully logged in an user!
+            data:
+              $ref: ../../../components/schemas/access-token.yaml
+  '400':
+    $ref: ../../../components/responses/400.yaml
+  '401':
+    $ref: ../../../components/responses/401.yaml
+  '409':
+    $ref: ../../../components/responses/409.yaml
+  '500':
+    $ref: ../../../components/responses/500.yaml

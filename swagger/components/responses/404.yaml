@@ -1,0 +1,10 @@
+description: Resource not found or invalid contact ID
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/client-error.yaml
+    example:
+      status: 404
+      message: NotFoundError
+      data:
+        message: Contact not found

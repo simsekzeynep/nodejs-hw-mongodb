@@ -1,0 +1,8 @@
+type: object
+required:
+  - accessToken
+properties:
+  accessToken:
+    type: string
+    description: Application session access token (opaque), valid for 15 minutes.
+    example: example-access-token

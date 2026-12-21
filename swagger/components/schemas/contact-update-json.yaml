@@ -1,0 +1,30 @@
+type: object
+properties:
+  name:
+    type: string
+    minLength: 3
+    maxLength: 20
+    example: Test Contact
+  phoneNumber:
+    type: string
+    minLength: 3
+    maxLength: 20
+    example: '5550000000'
+    description: Phone number as text, not as a numeric value.
+  email:
+    type: string
+    minLength: 3
+    maxLength: 20
+    example: test@example.com
+    description: Optional contact email text.
+  isFavourite:
+    type: boolean
+    example: false
+  contactType:
+    type: string
+    enum:
+      - work
+      - home
+      - personal
+    example: personal
+additionalProperties: false

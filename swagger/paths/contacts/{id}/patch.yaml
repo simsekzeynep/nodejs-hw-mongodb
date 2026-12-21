@@ -1,0 +1,57 @@
+tags:
+  - Contacts
+summary: Update a contact
+operationId: patchContact
+description:
+  Update only supplied fields of a contact owned by the current user. A new photo is optional;
+  if omitted the existing photo is preserved.
+security:
+  - bearerAuth: []
+parameters:
+  - in: path
+    name: contactId
+    required: true
+    description: ID of a contact owned by the authenticated user. Invalid or unknown IDs return 404.
+    schema:
+      type: string
+      pattern: ^[a-fA-F0-9]{24}$
+      example: '676000000000000000000001'
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: ../../../components/schemas/contact-update-json.yaml
+    multipart/form-data:
+      schema:
+        $ref: ../../../components/schemas/contact-update-multipart.yaml
+responses:
+  '200':
+    description: Successfully patched a contact!
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Successfully patched a contact!
+            data:
+              $ref: ../../../components/schemas/contact.yaml
+  '400':
+    $ref: ../../../components/responses/400.yaml
+  '401':
+    $ref: ../../../components/responses/401.yaml
+  '404':
+    $ref: ../../../components/responses/404.yaml
+  '413':
+    $ref: ../../../components/responses/413.yaml
+  '500':
+    $ref: ../../../components/responses/500.yaml

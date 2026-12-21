@@ -1,0 +1,10 @@
+description: Photo or request payload too large
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/client-error.yaml
+    example:
+      status: 413
+      message: PayloadTooLargeError
+      data:
+        message: Photo is too large

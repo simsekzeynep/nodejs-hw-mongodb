@@ -1,0 +1,36 @@
+type: object
+required:
+  - data
+  - page
+  - perPage
+  - totalItems
+  - totalPages
+  - hasPreviousPage
+  - hasNextPage
+properties:
+  data:
+    type: array
+    items:
+      $ref: ./contact.yaml
+  page:
+    type: integer
+    minimum: 1
+    example: 1
+  perPage:
+    type: integer
+    minimum: 1
+    example: 10
+  totalItems:
+    type: integer
+    minimum: 0
+    example: 1
+  totalPages:
+    type: integer
+    minimum: 1
+    example: 1
+  hasPreviousPage:
+    type: boolean
+    example: false
+  hasNextPage:
+    type: boolean
+    example: false

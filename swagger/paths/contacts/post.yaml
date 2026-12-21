@@ -1,0 +1,46 @@
+tags:
+  - Contacts
+summary: Create a contact
+operationId: createContact
+description:
+  Create a contact belonging to the authenticated user. JSON or multipart form data is accepted.
+  The optional photo is uploaded to Cloudinary; ownership and photo URL are assigned by the server.
+security:
+  - bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: ../../components/schemas/contact-create-json.yaml
+    multipart/form-data:
+      schema:
+        $ref: ../../components/schemas/contact-create-multipart.yaml
+responses:
+  '201':
+    description: Successfully created a contact!
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 201
+            message:
+              type: string
+              example: Successfully created a contact!
+            data:
+              $ref: ../../components/schemas/contact.yaml
+  '400':
+    $ref: ../../components/responses/400.yaml
+  '401':
+    $ref: ../../components/responses/401.yaml
+  '413':
+    $ref: ../../components/responses/413.yaml
+  '500':
+    $ref: ../../components/responses/500.yaml
